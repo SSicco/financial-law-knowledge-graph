@@ -1,0 +1,71 @@
+# Project Description — Structured Legal Knowledge Graph & Agentic Drafting System
+
+> **Working title.** This project does not yet have a public repository name. Insert the actual repo/location reference before adding this description to Bijlage A.
+
+## One-line summary
+
+A domain-specific system that maintains a large, continuously updated, structured database of financial legal text and feeds it — in controlled, fixed-path steps — into an agentic AI workflow that drafts legal documents.
+
+## Problem it addresses
+
+Compliance and legal-drafting work in the financial sector relies on a large, layered, and frequently changing corpus: primary legislation, implementing regulations, jurisprudence, supervisory soft law, and NGO/industry communications. Working with this material inside general-purpose AI tools runs into two practical limits:
+
+1. **Context limits.** The full relevant corpus is far larger than any single context window or project-file allowance. Manually converting laws, regulations, Q&As, and secondary soft law into flat files (e.g. markdown for use in an AI project) does not scale and quickly hits size ceilings.
+2. **Reliability.** When an unstructured pile of text is handed to a model wholesale, the model decides for itself what to attend to. That introduces hallucination risk and makes outputs hard to audit against authoritative sources.
+
+This project is the response to both problems: replace ad-hoc file loading with a queryable, structured legal knowledge base, and replace open-ended generation with a constrained, step-wise agentic workflow.
+
+## Core concept
+
+The system has two halves that are designed together:
+
+**1. A structured legal knowledge base.** Rather than storing legal material as flat documents, the corpus is decomposed into discrete, identifiable units (e.g. individual articles, recitals, judgments, guidance items) and the relationships between them are made explicit. Typical relationship types in the financial-law domain include:
+
+- `implements` — national provision implementing an EU instrument
+- `amends` — later instrument modifying an earlier one
+- `references` / `cross-refers` — internal and external citations
+- `interprets` — supervisory guidance or case law interpreting a provision
+
+Making these links explicit turns the corpus from a pile of text into something an agent can traverse: it can follow the chain from a supervisory Q&A to the national article it interprets, to the EU directive that article implements.
+
+**2. An agentic drafting workflow on a fixed path.** Document production runs as a predetermined sequence of steps rather than a single open-ended generation. Each step is a scoped sub-task that retrieves only the specific structured material it needs from the knowledge base, performs one bounded reasoning step, and passes its result forward. The design objective is that, by controlling exactly which authoritative material reaches the model at each step — and limiting each step to a single reasoning move — the workflow minimizes hallucination and keeps every output traceable back to a source in the database.
+
+## Scope
+
+The project is **deliberately confined to financial law.** This keeps the corpus tractable, the relationships well-defined, and the output quality high — in contrast to attempts at general-purpose structured-knowledge systems, where the encoding bottleneck has historically been the failure point.
+
+Indicative coverage:
+
+- **Dutch primary and secondary legislation** — e.g. Wwft, Wft, BGfo, Nrgfo
+- **EU instruments** — e.g. the AML directive series (AMLD) and AMLR, MiFID II, the PSD2 → PSD3/PSR package; GDPR where it intersects financial-data processing
+- **Supervisory soft law** — guidance, Q&As, and good practices from AFM and DNB; guidelines from EBA and ESMA
+- **Jurisprudence** — relevant national and EU case law
+- **NGO / industry communications** — and other layered legal-adjacent text that informs interpretation
+
+The corpus is intended to be **kept up to date**, since financial regulation changes frequently and stale material is worse than no material in a compliance context.
+
+## Technical approach (indicative)
+
+The architecture combines retrieval methods rather than relying on one:
+
+- **On-demand retrieval** over the structured store, so material is fetched per query rather than preloaded — bypassing context-size limits.
+- **Semantic (vector) retrieval** for questions where the user's phrasing won't lexically match statutory language.
+- **Graph traversal** for multi-hop relational questions across the cross-reference structure described above, which is where financial regulation's dense internal referencing makes a flat search inadequate.
+
+Where source material is published in structured form (for example, Dutch legislation available as XML with ELI / Akoma Ntoso identifiers), those identifiers anchor each unit in the knowledge base and support reliable cross-referencing and updating.
+
+## Intended output
+
+The primary deliverable of the workflow is **drafted legal documents** — produced by the fixed-path agentic process, grounded at every step in the structured corpus, and auditable back to source.
+
+## Status
+
+Independent personal project, in active development. Source material, structured store, and workflow are being built and iterated on by the author.
+
+---
+
+## Short version for Bijlage A (carve-out annex)
+
+For the IP carve-out annex, a single neutral line is sufficient and preferable — it identifies the project as pre-existing and the author's own without disclosing its internals:
+
+> **Agentic AI-assistent voor het financieel recht** op basis van een gestructureerde juridische knowledge graph (wet- en regelgeving, jurisprudentie, supervisory soft law en NGO-communicatie), gericht op het geautomatiseerd opstellen van juridische documenten. Eigen, vóór indiensttreding aangevangen project.
